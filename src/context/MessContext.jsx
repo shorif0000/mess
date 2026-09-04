@@ -5,19 +5,36 @@ import confetti from 'canvas-confetti';
 
 const MessContext = createContext();
 
+const normalizeRooms = (roomList) => {
+  if (!Array.isArray(roomList)) return roomList;
+  return roomList.map(r => {
+    const isRoom08 = r.number === '08' || r.number === '8' || r.number === '08 ' || r.id === 'room-205' || r.id === 'room-203';
+    if (isRoom08 && (r.capacity !== 3 || r.ratePerBed !== 800)) {
+      return {
+        ...r,
+        capacity: 3,
+        ratePerBed: 800,
+        description: '৩ জনের রুম (প্রতি বেড ৳৮০০)',
+        type: r.type || '2-Bed'
+      };
+    }
+    return r;
+  });
+};
+
 export const MessProvider = ({ children }) => {
   const [rooms, setRooms] = useState(() => {
     try {
       const savedRooms = localStorage.getItem('mess_rooms_v1');
       if (savedRooms) {
-        return JSON.parse(savedRooms);
+        return normalizeRooms(JSON.parse(savedRooms));
       }
     } catch (e) {
       console.error('Failed to load rooms from localStorage', e);
     }
-    return INITIAL_ROOMS;
+    return normalizeRooms(INITIAL_ROOMS);
   });
-  
+
   // Preserve any existing user data from localStorage
   const [boarders, setBoarders] = useState(() => {
     try {
@@ -52,7 +69,7 @@ export const MessProvider = ({ children }) => {
           setBoarders(record.boarders);
         }
         if (Array.isArray(record.rooms) && record.rooms.length > 0) {
-          setRooms(record.rooms);
+          setRooms(normalizeRooms(record.rooms));
         }
         setCloudStatus('synced');
       } else if (isMounted) {
@@ -65,24 +82,7 @@ export const MessProvider = ({ children }) => {
 
   // Ensure Room 08 is migrated to 3-Bed capacity @ ৳800 while remaining in 2-Bed section
   useEffect(() => {
-    setRooms(prevRooms => {
-      let needsUpdate = false;
-      const updated = prevRooms.map(r => {
-        const isRoom08 = r.number === '08' || r.number === '8' || r.number === '08 ' || r.id === 'room-205' || r.id === 'room-203';
-        if (isRoom08 && (r.capacity !== 3 || r.ratePerBed !== 800)) {
-          needsUpdate = true;
-          return {
-            ...r,
-            capacity: 3,
-            ratePerBed: 800,
-            description: '৩ জনের রুম (প্রতি বেড ৳৮০০)',
-            type: r.type || '2-Bed'
-          };
-        }
-        return r;
-      });
-      return needsUpdate ? updated : prevRooms;
-    });
+    setRooms(prevRooms => normalizeRooms(prevRooms));
   }, []);
 
   // Auto-sync to JSONBin cloud database whenever boarders or rooms change
@@ -132,7 +132,7 @@ export const MessProvider = ({ children }) => {
     const record = await fetchCloudData();
     if (record) {
       if (Array.isArray(record.boarders)) setBoarders(record.boarders);
-      if (Array.isArray(record.rooms)) setRooms(record.rooms);
+      if (Array.isArray(record.rooms)) setRooms(normalizeRooms(record.rooms));
       setCloudStatus('synced');
       alert('🎉 অনলাইনের সাথে সমস্ত মেস ডেটা রিয়েল-টাইমে সেভ ও সিঙ্ক করা হয়েছে!');
     } else {
