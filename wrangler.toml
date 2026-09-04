@@ -1,5 +1,5 @@
-name = "group-selection"
+name = "mess"
 pages_build_output_dir = "dist"
 
-[vars]
-ENVIRONMENT = "production"
+[assets]
+directory = "dist"
