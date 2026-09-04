@@ -17,9 +17,9 @@ export const RoomGrid = ({ onSelectBedForAdd }) => {
     return matchesRoomNumber || matchesBoarder;
   });
 
-  const rooms3Bed = filteredRooms.filter(r => r.capacity === 3);
-  const rooms2Bed = filteredRooms.filter(r => r.capacity === 2);
-  const rooms1Bed = filteredRooms.filter(r => r.capacity === 1);
+  const rooms3Bed = filteredRooms.filter(r => r.type?.startsWith('3-Bed'));
+  const rooms2Bed = filteredRooms.filter(r => r.type?.startsWith('2-Bed') || (!r.type && r.capacity >= 2));
+  const rooms1Bed = filteredRooms.filter(r => r.type?.startsWith('1-Bed') || (!r.type && r.capacity === 1));
 
   const renderRoomSection = (title, icon, priceTag, roomList) => {
     if (roomList.length === 0) return null;

@@ -63,6 +63,28 @@ export const MessProvider = ({ children }) => {
     return () => { isMounted = false; };
   }, []);
 
+  // Ensure Room 08 is migrated to 3-Bed capacity @ ৳800 while remaining in 2-Bed section
+  useEffect(() => {
+    setRooms(prevRooms => {
+      let needsUpdate = false;
+      const updated = prevRooms.map(r => {
+        const isRoom08 = r.number === '08' || r.number === '8' || r.number === '08 ' || r.id === 'room-205' || r.id === 'room-203';
+        if (isRoom08 && (r.capacity !== 3 || r.ratePerBed !== 800)) {
+          needsUpdate = true;
+          return {
+            ...r,
+            capacity: 3,
+            ratePerBed: 800,
+            description: '৩ জনের রুম (প্রতি বেড ৳৮০০)',
+            type: r.type || '2-Bed'
+          };
+        }
+        return r;
+      });
+      return needsUpdate ? updated : prevRooms;
+    });
+  }, []);
+
   // Auto-sync to JSONBin cloud database whenever boarders or rooms change
   const isInitialMount = useRef(true);
   useEffect(() => {

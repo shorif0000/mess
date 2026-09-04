@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMess } from '../context/MessContext';
-import { X, Edit, Save, Home, DollarSign, Layers, FileText, Lock, Unlock } from 'lucide-react';
+import { X, Edit, Save, Home, DollarSign, Layers, FileText, Lock, Unlock, Users } from 'lucide-react';
 
 export const RoomEditModal = ({ room, isOpen, onClose }) => {
   const { updateRoom } = useMess();
@@ -9,6 +9,7 @@ export const RoomEditModal = ({ room, isOpen, onClose }) => {
 
   const [roomNumber, setRoomNumber] = useState(room.number || '');
   const [ratePerBed, setRatePerBed] = useState(room.ratePerBed || '');
+  const [capacity, setCapacity] = useState(room.capacity || 2);
   const [floor, setFloor] = useState(room.floor || '');
   const [description, setDescription] = useState(room.description || '');
   const [isLocked, setIsLocked] = useState(room.isLocked || false);
@@ -23,6 +24,7 @@ export const RoomEditModal = ({ room, isOpen, onClose }) => {
     updateRoom(room.id, {
       number: roomNumber.trim(),
       ratePerBed: Number(ratePerBed) || 0,
+      capacity: Number(capacity) || 1,
       floor: floor.trim(),
       description: description.trim(),
       isLocked: Boolean(isLocked)
@@ -87,6 +89,24 @@ export const RoomEditModal = ({ room, isOpen, onClose }) => {
               placeholder="যেমন: 800"
               className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm font-bold text-slate-900 bg-slate-50 focus:bg-white transition"
             />
+          </div>
+
+          {/* Capacity Field */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-indigo-600" />
+              মোট আসন / বেড সংখ্যা (ক্যাপাসিটি)
+            </label>
+            <select
+              value={capacity}
+              onChange={(e) => setCapacity(Number(e.target.value))}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm font-bold text-slate-900 bg-slate-50 focus:bg-white transition"
+            >
+              <option value={1}>১ বেড (১ জন)</option>
+              <option value={2}>২ বেড (২ জন)</option>
+              <option value={3}>৩ বেড (৩ জন - জবরদস্তি/অতিরিক্ত বেড)</option>
+              <option value={4}>৪ বেড (৪ জন)</option>
+            </select>
           </div>
 
           {/* Floor Field */}

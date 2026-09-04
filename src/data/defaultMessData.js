@@ -73,12 +73,12 @@ export const INITIAL_ROOMS = [
   },
   {
     id: 'room-205',
-    number: '205',
+    number: '08',
     type: '2-Bed',
-    capacity: 2,
-    ratePerBed: 1000,
+    capacity: 3,
+    ratePerBed: 800,
     floor: '2nd Floor',
-    description: '২ জনের রুম (প্রতি বেড ৳১,০০০)'
+    description: '৩ জনের রুম (প্রতি বেড ৳৮০০)'
   },
   {
     id: 'room-206',
