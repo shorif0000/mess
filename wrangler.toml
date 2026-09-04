@@ -1,0 +1,5 @@
+name = "group-selection"
+pages_build_output_dir = "dist"
+
+[vars]
+ENVIRONMENT = "production"
