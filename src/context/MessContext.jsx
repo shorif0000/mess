@@ -8,8 +8,8 @@ const MessContext = createContext();
 const normalizeRooms = (roomList) => {
   if (!Array.isArray(roomList)) return roomList;
   return roomList.map(r => {
-    const isRoom08 = r.number === '08' || r.number === '8' || r.number === '08 ' || r.id === 'room-205' || r.id === 'room-203';
-    if (isRoom08 && (r.capacity !== 3 || r.ratePerBed !== 800)) {
+    const isRoom08 = r.number === '08' || r.number === '8' || r.number === '08 ';
+    if (isRoom08) {
       return {
         ...r,
         capacity: 3,
@@ -18,6 +18,19 @@ const normalizeRooms = (roomList) => {
         type: r.type || '2-Bed'
       };
     }
+
+    // Room 07 and all other 2-bed rooms (except Room 08) should remain 2 beds @ ৳1000
+    const isRoom07 = r.number === '07' || r.number === '7' || r.number === '07 ';
+    if (isRoom07 || (r.type === '2-Bed' && r.capacity === 3)) {
+      return {
+        ...r,
+        capacity: 2,
+        ratePerBed: 1000,
+        description: '২ জনের রুম (প্রতি বেড ৳১,০০০)',
+        type: r.type || '2-Bed'
+      };
+    }
+
     return r;
   });
 };
